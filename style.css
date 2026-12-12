@@ -2419,3 +2419,7 @@ textarea {
     font-size: 0.82rem;
     color: #8a5a00;
 }
+
+/* el nombre del producto abre su página */
+.enlace-producto { color: inherit; text-decoration: underline; text-decoration-color: rgba(128, 102, 51, .45); text-underline-offset: 3px; }
+.enlace-producto:hover { color: #806633; text-decoration-color: currentColor; }

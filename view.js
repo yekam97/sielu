@@ -161,7 +161,7 @@ function renderTable(filter = currentFilter) {
                     </td>
                     <td class="cell-name" data-label="Nombre">
                         <div class="name-group">
-                            <span class="product-name">${item.nombre}</span>
+                            <span class="product-name"><a class="enlace-producto" href="producto.html?id=${encodeURIComponent(item.id)}" target="_blank">${item.nombre}</a></span>
                         </div>
                     </td>
                     <td class="cell-code" data-label="Facturación">${item.codigo}</td>

@@ -186,7 +186,7 @@ function renderQuoteTable() {
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td>${item.codigo}</td>
-            <td>${item.nombre}</td>
+            <td><a class="enlace-producto" href="producto.html?id=${encodeURIComponent(item.id)}" target="_blank">${item.nombre}</a></td>
             <td>
                 <input type="number" class="qty-input" value="${item.qty}" min="1" 
                        onchange="window.updateQuoteQty('${item.id}', this.value)">

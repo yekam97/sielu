@@ -1,0 +1,93 @@
+/* Página de producto, estilo Brio Light */
+body { background: #f3f6f4; color: #111827; font-family: 'Inter', sans-serif; margin: 0; }
+.fp-pagina { max-width: 1120px; margin: 0 auto; padding: 1rem 1rem 3rem; box-sizing: border-box; }
+.fp-pagina *, .fp-pagina *::before, .fp-pagina *::after { box-sizing: border-box; }
+.fp-estado { text-align: center; color: #4b5563; padding: 4rem 1rem; }
+.fp-pagina [hidden] { display: none !important; }
+
+.fp-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.fp-volver { color: #005d37; font-weight: 600; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
+.fp-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+
+.fp-pagina button { font-family: 'Poppins', 'Inter', sans-serif; cursor: pointer; margin: 0; width: auto; }
+.fp-boton { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 40px; padding: .5rem 1rem; border: 1px solid #005d37; border-radius: 8px; background: #005d37; color: #fff; font-weight: 600; font-size: .9rem; text-decoration: none; }
+.fp-boton:hover { background: #00482b; color: #fff; }
+.fp-boton:disabled { opacity: .6; cursor: wait; }
+
+.fp-ficha, .fp-equipo { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .05); padding: 1.5rem; }
+.fp-ficha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "principal encabezado" "principal specs" "imagenes imagenes"; grid-template-rows: auto 1fr auto; column-gap: 2rem; row-gap: 1.25rem; }
+.fp-encabezado { grid-area: encabezado; }
+.fp-principal { grid-area: principal; align-self: start; }
+.fp-specs { grid-area: specs; }
+.fp-imagenes { grid-area: imagenes; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; border-top: 2px solid #005d37; padding-top: 1.25rem; }
+
+.fp-categoria { color: #005d37; font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .5px; margin: 0 0 .35rem; }
+.fp-nombre { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 1.9rem; line-height: 1.2; text-transform: uppercase; margin: 0 0 .85rem; overflow-wrap: anywhere; }
+.fp-datos { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0 0 1rem; padding: 0; }
+.fp-datos li { background: #f3f6f4; border-radius: 8px; padding: .4rem .75rem; font-size: .9rem; }
+.fp-datos li span { color: #6b7280; margin-right: .35rem; }
+.fp-datos li.fp-agotado { background: #fee2e2; color: #991b1b; font-weight: 600; }
+
+.fp-specs h2, .fp-equipo h2 { font-family: 'Oswald', sans-serif; font-weight: 500; font-size: 1.25rem; text-transform: uppercase; color: #005d37; margin: 0 0 .6rem; }
+.fp-specs table { width: 100%; border-collapse: collapse; background: none; box-shadow: none; margin: 0; }
+.fp-specs th, .fp-specs td { background: none; color: #111827; text-align: left; vertical-align: top; text-transform: none; letter-spacing: 0; font-size: .93rem; padding: .6rem .75rem; border: 0; border-bottom: 1px solid #e5e7eb; overflow-wrap: anywhere; position: static; }
+.fp-specs th { width: 42%; font-weight: 600; color: #374151; }
+.fp-specs tr:nth-child(odd) th, .fp-specs tr:nth-child(odd) td { background: #f8faf9; }
+.fp-nota { color: #6b7280; font-size: .9rem; margin: .5rem 0 0; }
+
+.fp-figura { position: relative; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: .5rem; }
+.fp-marco { aspect-ratio: 4 / 3; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.fp-principal .fp-marco { aspect-ratio: 1; }
+.fp-marco img { width: 100%; height: 100%; object-fit: contain; }
+.fp-marco.fp-vacia { border-style: dashed; background: #f8faf9; color: #9ca3af; font-size: .9rem; }
+.fp-figura figcaption { color: #4b5563; font-size: .85rem; font-weight: 600; text-align: center; }
+
+.fp-opciones { position: absolute; top: .5rem; right: .5rem; }
+.fp-puntos { width: 38px !important; height: 38px; border-radius: 50%; border: 1px solid #e5e7eb; background: rgba(255, 255, 255, .95); color: #111827; font-size: 1.3rem; line-height: 1; padding: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+.fp-menu { position: absolute; top: 44px; right: 0; z-index: 5; min-width: 150px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 12px 28px rgba(0, 0, 0, .18); padding: .3rem; }
+.fp-menu button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 6px; padding: .6rem .75rem; color: #111827; font-size: .9rem; }
+.fp-menu button:hover { background: #f3f6f4; }
+
+.fp-equipo { margin-top: 1.25rem; }
+.fp-equipo-cabeza { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.fp-equipo-cabeza h2 { margin: 0; }
+.fp-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+.fp-todos { background: #fff; color: #005d37; }
+.fp-todos:hover { background: #ecfdf5; color: #005d37; }
+.fp-todos.activo { background: #ecfdf5; }
+
+@media (max-width: 860px) {
+    .fp-ficha { grid-template-columns: minmax(0, 1fr); grid-template-areas: "encabezado" "principal" "specs" "imagenes"; grid-template-rows: none; padding: 1rem; }
+    .fp-imagenes { grid-template-columns: minmax(0, 1fr); }
+    .fp-equipo { padding: 1rem; }
+    .fp-nombre { font-size: 1.5rem; }
+    .fp-rejilla { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .75rem; }
+    .fp-todos { font-size: .8rem; padding: .4rem .5rem; }
+}
+
+/* Los productos de Sielu conservan su estilo: crema, arena y dorado. */
+body.marca-sielu { background: #FFFDF2; color: #1A1A1A; }
+.marca-sielu .fp-ficha, .marca-sielu .fp-equipo { border-color: #EFE7CF; border-radius: 8px; box-shadow: 0 2px 12px rgba(0, 0, 0, .05); }
+.marca-sielu .fp-volver, .marca-sielu .fp-categoria { color: #806633; }
+.marca-sielu .fp-nombre, .marca-sielu .fp-specs h2, .marca-sielu .fp-equipo h2 { font-family: 'Poppins', sans-serif; color: #1A1A1A; }
+.marca-sielu .fp-nombre { font-size: 1.6rem; }
+.marca-sielu .fp-specs h2, .marca-sielu .fp-equipo h2 { color: #806633; font-size: 1.05rem; letter-spacing: .5px; }
+.marca-sielu .fp-datos li { background: #F7F1DD; }
+.marca-sielu .fp-datos li.fp-agotado { background: #fee2e2; }
+.marca-sielu .fp-specs th, .marca-sielu .fp-specs td { border-bottom-color: #EFE7CF; }
+.marca-sielu .fp-specs tr:nth-child(odd) th, .marca-sielu .fp-specs tr:nth-child(odd) td { background: #FBF7E8; }
+.marca-sielu .fp-imagenes { border-top-color: #DBCFAC; }
+.marca-sielu .fp-marco { border-color: #EFE7CF; border-radius: 8px; }
+.marca-sielu .fp-boton { background: #DBCFAC; border-color: #DBCFAC; color: #1A1A1A; }
+.marca-sielu .fp-boton:hover { background: #cbbc91; color: #1A1A1A; }
+.marca-sielu .fp-todos { background: #fff; }
+.marca-sielu .fp-todos.activo { background: #F7F1DD; }
+@media (max-width: 860px) { .marca-sielu .fp-nombre { font-size: 1.3rem; } }
+
+/* Encabezado de los productos de Sielu */
+body.marca-sielu { font-family: 'Inter', sans-serif; }
+.fp-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; padding: 1.25rem 5%; border-bottom: 1px solid #ECE7DB; }
+.fp-cabeza .fp-logo { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; color: #1A1A1A; text-decoration: none; text-transform: lowercase; }
+.fp-cabeza nav { display: flex; gap: 1.5rem; }
+.fp-cabeza nav a { color: #555; font-size: .9rem; font-weight: 500; text-decoration: none; padding: .5rem 0; }
+.fp-cabeza nav a:hover { color: #1A1A1A; }
