@@ -14,14 +14,6 @@ const estado = texto => {
     raiz.replaceChildren(p);
 };
 
-// se vuelve a la lista desde la que se abrió
-function volverA() {
-    const desde = document.referrer;
-    if (desde.includes('lista-productos')) return 'lista-productos.html';
-    if (desde.includes('cotizador')) return 'cotizador.html';
-    return 'view.html';
-}
-
 async function cargar() {
     if (!id || id.includes('/') || id === '--category-config--') return estado('No se indicó el producto.');
     const copia = await getDoc(doc(db, 'productos_sielu', id));
@@ -36,7 +28,6 @@ async function cargar() {
     iniciarPagina({
         raiz,
         usuario: null,
-        volver: volverA(),
         producto: {
             nombre,
             categoria: data.Categoria || '',

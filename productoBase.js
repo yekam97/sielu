@@ -186,7 +186,7 @@ function selectorDeFoto(varias, alElegir) {
     return entrada;
 }
 
-// cfg: { raiz, producto, usuario, fotos, guardarImagen, subirFoto, confirmar, avisar, volver }
+// cfg: { raiz, producto, usuario, fotos, guardarImagen, subirFoto, confirmar, avisar }
 // Sin usuario la página es de solo lectura (así la usa Sielu).
 export function iniciarPagina(cfg) {
     const { raiz, producto, fotos } = cfg;
@@ -197,10 +197,8 @@ export function iniciarPagina(cfg) {
     const nombreArchivo = sufijo => `${producto.codigoArchivo || producto.nombre}-${sufijo}`.replace(/[^\w\dáéíóúñÁÉÍÓÚÑ.-]+/g, '-').slice(0, 90);
 
     const barra = el('div', 'fp-barra');
-    const volver = el('a', 'fp-volver', '← Volver a la lista');
-    volver.href = cfg.volver || 'view.html';
     const acciones = el('div', 'fp-acciones');
-    barra.append(volver, acciones);
+    barra.append(acciones);
 
     const ficha = el('article', 'fp-ficha');
     const encabezado = el('header', 'fp-encabezado');
@@ -287,6 +285,7 @@ export function iniciarPagina(cfg) {
 
     function pintarAcciones() {
         acciones.replaceChildren();
+        barra.hidden = !puedeEditar(usuario); // sin botones no ocupa espacio
         if (puedeEditar(usuario)) {
             const editar = boton('fp-boton', editando ? 'Terminar edición' : '✎ Editar fotos', () => {
                 editando = !editando;

@@ -5,8 +5,7 @@ body { background: #f3f6f4; color: #111827; font-family: 'Inter', sans-serif; ma
 .fp-estado { text-align: center; color: #4b5563; padding: 4rem 1rem; }
 .fp-pagina [hidden] { display: none !important; }
 
-.fp-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
-.fp-volver { color: #005d37; font-weight: 600; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
+.fp-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .75rem; margin-bottom: 1rem; }
 .fp-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 
 .fp-pagina button { font-family: 'Poppins', 'Inter', sans-serif; cursor: pointer; margin: 0; width: auto; }
@@ -68,7 +67,7 @@ body { background: #f3f6f4; color: #111827; font-family: 'Inter', sans-serif; ma
 /* Los productos de Sielu conservan su estilo: crema, arena y dorado. */
 body.marca-sielu { background: #FFFDF2; color: #1A1A1A; }
 .marca-sielu .fp-ficha, .marca-sielu .fp-equipo { border-color: #EFE7CF; border-radius: 8px; box-shadow: 0 2px 12px rgba(0, 0, 0, .05); }
-.marca-sielu .fp-volver, .marca-sielu .fp-categoria { color: #806633; }
+.marca-sielu .fp-categoria { color: #806633; }
 .marca-sielu .fp-nombre, .marca-sielu .fp-specs h2, .marca-sielu .fp-equipo h2 { font-family: 'Poppins', sans-serif; color: #1A1A1A; }
 .marca-sielu .fp-nombre { font-size: 1.6rem; }
 .marca-sielu .fp-specs h2, .marca-sielu .fp-equipo h2 { color: #806633; font-size: 1.05rem; letter-spacing: .5px; }
@@ -84,10 +83,12 @@ body.marca-sielu { background: #FFFDF2; color: #1A1A1A; }
 .marca-sielu .fp-todos.activo { background: #F7F1DD; }
 @media (max-width: 860px) { .marca-sielu .fp-nombre { font-size: 1.3rem; } }
 
-/* Encabezado de los productos de Sielu */
+/* Encabezado con la marca (la página va aparte, sin menú) */
 body.marca-sielu { font-family: 'Inter', sans-serif; }
 .fp-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; padding: 1.25rem 5%; border-bottom: 1px solid #ECE7DB; }
 .fp-cabeza .fp-logo { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; color: #1A1A1A; text-decoration: none; text-transform: lowercase; }
 .fp-cabeza nav { display: flex; gap: 1.5rem; }
 .fp-cabeza nav a { color: #555; font-size: .9rem; font-weight: 500; text-decoration: none; padding: .5rem 0; }
 .fp-cabeza nav a:hover { color: #1A1A1A; }
+.fp-cabeza img { display: block; height: 44px; width: auto; }
+body:not(.marca-sielu) .fp-cabeza { background: #fff; border-bottom-color: #e5e7eb; }
