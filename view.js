@@ -170,7 +170,7 @@ function renderTable(filter = currentFilter) {
                             <span class="price-label">COP (Antes de IVA)</span>
                         </div>
                     </td>`}
-                    <td class="cell-ficha" data-label="Ficha">
+                    <td class="cell-ficha${item.ficha ? '' : ' sin-ficha'}" data-label="Ficha">
                         ${item.ficha ? `<a href="${item.ficha}" target="_blank" class="ficha-link"><i data-lucide="file-text"></i></a>` : '-'}
                     </td>
                 `;
