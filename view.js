@@ -127,9 +127,8 @@ function renderTable(filter = currentFilter) {
                         <i data-lucide="${isCollapsed ? 'plus-circle' : 'minus-circle'}" class="cat-toggle-icon"></i>
                         <span class="cat-name">${cat}</span>
                     </div>
-                    <button class="cat-download-btn" title="Descargar Categoría">
-                        <i data-lucide="file-down"></i>
-                        <span>Descargar Categoría</span>
+                    <button class="cat-download-btn" title="Descargar Categoría" aria-label="Descargar ${cat}">
+                        <i data-lucide="download"></i>
                     </button>
                 </div>
             </td>
