@@ -163,7 +163,7 @@ function renderTable(filter = currentFilter) {
                             <span class="product-name"><a class="enlace-producto" href="producto.html?id=${encodeURIComponent(item.id)}" target="_blank">${item.nombre}</a></span>
                         </div>
                     </td>
-                    <td class="cell-code" data-label="Facturación">${item.codigo}</td>
+                    <td class="cell-code" data-label="Código">${item.codigo}</td>
                     ${NO_PRICES ? '' : `<td class="cell-price" data-label="Precio Unitario">
                         <div class="price-group">
                             <span class="price-val">$${Math.round(item.precio * (1 + getGlobalAdjustment() / 100)).toLocaleString('es-CO')}</span>
@@ -349,7 +349,7 @@ async function generatePDF(includePrices = true, categoryFilter = null) {
                 tableRows.push(row);
             }
 
-            const headers = ['Imagen', 'Nombre', 'Código Facturación'];
+            const headers = ['Imagen', 'Nombre', 'Código'];
             if (includePrices) headers.push('Precio antes de IVA');
 
             const colStyles = {
