@@ -135,6 +135,29 @@ export async function descargarImagen(direcciones, nombre) {
     return false;
 }
 
+const pesoLegible = bytes => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1).replace('.0', '')} MB` : `${Math.max(1, Math.round((bytes || 0) / 1024))} KB`);
+
+// Los archivos que no son fotos (PDF, .ai, .psd, .rvt, .ies...) se descargan con su nombre.
+function descargarArchivo(archivo) {
+    const enlace = el('a');
+    enlace.href = archivo.url;
+    enlace.download = archivo.nombre || 'archivo';
+    enlace.rel = 'noopener';
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+}
+
+function tarjetaDeArchivo(archivo) {
+    const tarjeta = el('button', 'fp-archivo');
+    tarjeta.type = 'button';
+    tarjeta.title = `Descargar ${archivo.nombre || 'archivo'}`;
+    tarjeta.append(el('span', 'fp-ext', `.${String(archivo.extension || '').toUpperCase() || '?'}`), el('strong', '', archivo.nombre || 'Archivo'));
+    if (archivo.tamano) tarjeta.append(el('small', '', pesoLegible(archivo.tamano)));
+    tarjeta.addEventListener('click', () => descargarArchivo(archivo));
+    return tarjeta;
+}
+
 function cerrarMenus(menos) {
     document.querySelectorAll('.fp-menu').forEach(m => { if (m !== menos) m.hidden = true; });
     document.querySelectorAll('.fp-puntos').forEach(b => { if (b.nextElementSibling !== menos) b.setAttribute('aria-expanded', 'false'); });
@@ -176,17 +199,17 @@ function marcoDeImagen(url, respaldo, texto) {
     return marco;
 }
 
-function selectorDeFoto(varias, alElegir) {
+function selectorDeFoto(varias, alElegir, extensiones = []) {
     const entrada = el('input');
     entrada.type = 'file';
-    entrada.accept = 'image/*';
+    entrada.accept = ['image/*', ...extensiones.map(e => '.' + e)].join(',');
     entrada.multiple = varias;
     entrada.hidden = true;
     entrada.addEventListener('change', () => { const archivos = [...entrada.files]; entrada.value = ''; if (archivos.length) alElegir(archivos); });
     return entrada;
 }
 
-// cfg: { raiz, producto, usuario, fotos, guardarImagen, subirFoto, confirmar, avisar }
+// cfg: { raiz, producto, usuario, fotos, guardarImagen, subirFoto, subirArchivo, extensionesArchivo, confirmar, avisar }
 // Sin usuario la página es de solo lectura (así la usa Sielu).
 export function iniciarPagina(cfg) {
     const { raiz, producto, fotos } = cfg;
@@ -306,31 +329,41 @@ export function iniciarPagina(cfg) {
 
         const cabeza = el('div', 'fp-equipo-cabeza');
         const titulos = el('div');
-        titulos.appendChild(el('h2', '', puedeSubir ? 'Fotos del equipo' : 'Más fotos'));
+        titulos.appendChild(el('h2', '', puedeSubir ? 'Fotos y archivos del equipo' : 'Más fotos y archivos'));
         if (puedeSubir) {
             titulos.appendChild(el('p', 'fp-nota', usuario.rol === 'admin'
-                ? 'Ves las fotos de todos. Cada quien ve solo las suyas, salvo las que marques para todos.'
-                : 'Las fotos que subas solo las ves tú y el administrador, salvo que él las muestre para todos.'));
+                ? 'Ves lo que subió cada quien. Cada uno ve solo lo suyo, salvo lo que marques para todos.'
+                : 'Lo que subas (fotos, PDF, .ai, .psd, .rvt, .ies...) solo lo ves tú y el administrador, salvo que él lo muestre para todos.'));
         }
         cabeza.appendChild(titulos);
         if (puedeSubir) {
-            const subir = boton('fp-boton', '⬆ Sube tus fotos');
+            const aceptaArchivos = typeof cfg.subirArchivo === 'function';
+            const extensiones = aceptaArchivos ? (cfg.extensionesArchivo || []) : [];
+            const subir = boton('fp-boton', aceptaArchivos ? '⬆ Sube tus fotos y archivos' : '⬆ Sube tus fotos');
             const entrada = selectorDeFoto(true, async archivos => {
                 subir.disabled = true;
                 const fallos = [];
                 for (const [i, archivo] of archivos.entries()) {
                     subir.textContent = archivos.length > 1 ? `Subiendo ${i + 1} de ${archivos.length}…` : 'Subiendo…';
                     try {
-                        const url = await cfg.subirFoto(archivo);
-                        delEquipo.push(await fotos.agregar({ url, autorId: usuario.id, autorNombre: usuario.nombre || '', fecha: new Date().toISOString(), paraTodos: false }));
+                        const extension = (archivo.name.match(/\.([A-Za-z0-9]+)$/)?.[1] || '').toLowerCase();
+                        const base = { autorId: usuario.id, autorNombre: usuario.nombre || '', fecha: new Date().toISOString(), paraTodos: false };
+                        if (extensiones.includes(extension)) {
+                            const subido = await cfg.subirArchivo(archivo);
+                            delEquipo.push(await fotos.agregar({ ...base, tipo: 'archivo', url: subido.url, nombre: subido.nombre, extension: subido.extension, tamano: subido.tamano }));
+                        } else {
+                            if (!/^image\//.test(archivo.type)) throw new Error(`"${archivo.name}" no es una foto ni un tipo de archivo permitido.`);
+                            const url = await cfg.subirFoto(archivo);
+                            delEquipo.push(await fotos.agregar({ ...base, url }));
+                        }
                     } catch (error) {
                         console.error(error);
                         fallos.push(error.message || archivo.name);
                     }
                 }
                 pintarEquipo();
-                if (fallos.length) cfg.avisar(`No se pudieron subir ${fallos.length} foto(s). ${fallos[0]}`);
-            });
+                if (fallos.length) cfg.avisar(`No se pudieron subir ${fallos.length} archivo(s). ${fallos[0]}`);
+            }, extensiones);
             subir.addEventListener('click', () => entrada.click());
             cabeza.append(subir, entrada);
         }
@@ -338,17 +371,18 @@ export function iniciarPagina(cfg) {
 
         if (!fotosListas) { zonaEquipo.appendChild(el('p', 'fp-nota', 'Cargando fotos…')); return; }
         if (!visibles.length) {
-            if (puedeSubir) zonaEquipo.appendChild(el('p', 'fp-nota', 'Todavía no hay fotos de este producto.'));
+            if (puedeSubir) zonaEquipo.appendChild(el('p', 'fp-nota', 'Todavía no hay fotos ni archivos de este producto.'));
             return;
         }
         const rejilla = el('div', 'fp-rejilla');
         visibles.forEach((foto, i) => {
             const figura = el('figure', 'fp-figura');
-            figura.appendChild(marcoDeImagen(foto.url, '', `Foto de ${producto.nombre}`));
-            const opciones = [['Descargar', () => descargarImagen([foto.url], nombreArchivo(`foto-${i + 1}`))]];
+            const esArchivo = foto.tipo === 'archivo';
+            figura.appendChild(esArchivo ? tarjetaDeArchivo(foto) : marcoDeImagen(foto.url, '', `Foto de ${producto.nombre}`));
+            const opciones = [['Descargar', () => (esArchivo ? descargarArchivo(foto) : descargarImagen([foto.url], nombreArchivo(`foto-${i + 1}`)))]];
             if (usuario && (usuario.rol === 'admin' || foto.autorId === usuario.id)) {
                 opciones.push(['Eliminar', async () => {
-                    if (!(await cfg.confirmar('¿Eliminar esta foto?'))) return;
+                    if (!(await cfg.confirmar(esArchivo ? '¿Eliminar este archivo?' : '¿Eliminar esta foto?'))) return;
                     try {
                         await fotos.borrar(foto.id);
                         delEquipo = delEquipo.filter(f => f.id !== foto.id);
@@ -356,7 +390,7 @@ export function iniciarPagina(cfg) {
                     } catch (error) { console.error(error); cfg.avisar('No se pudo eliminar la foto.'); }
                 }]);
             }
-            figura.appendChild(tresPuntos(opciones, 'la foto'));
+            figura.appendChild(tresPuntos(opciones, esArchivo ? 'el archivo' : 'la foto'));
             if (puedeSubir) {
                 const quien = foto.autorId === usuario.id ? 'Tuya' : (foto.autorNombre || 'Del equipo');
                 figura.appendChild(el('figcaption', '', foto.paraTodos ? `${quien} · la ven todos` : quien));

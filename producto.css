@@ -48,6 +48,12 @@ body { background: #f3f6f4; color: #111827; font-family: 'Inter', sans-serif; ma
 .fp-menu button:hover { background: #f3f6f4; }
 
 .fp-equipo { margin-top: 1.25rem; }
+.fp-archivo { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .35rem; width: 100%; min-height: 140px; padding: 1rem; border: 1px solid #e5e7eb; border-radius: 12px; background: #f8faf9; color: #111827; text-align: left; cursor: pointer; font-family: inherit; }
+.fp-archivo:hover { border-color: #005d37; background: #f0fdf4; }
+.fp-archivo .fp-ext { padding: .2rem .55rem; border-radius: 6px; background: #005d37; color: #fff; font: 700 .8rem 'Inter', sans-serif; letter-spacing: .5px; }
+.fp-archivo strong { font-size: .88rem; line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.fp-archivo small { color: #6b7280; font-size: .78rem; }
+.marca-sielu .fp-archivo .fp-ext { background: #806633; }
 .fp-equipo-cabeza { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
 .fp-equipo-cabeza h2 { margin: 0; }
 .fp-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
