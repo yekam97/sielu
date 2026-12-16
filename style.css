@@ -1673,17 +1673,6 @@ textarea {
     padding-bottom: 2px;
 }
 
-.catalog-header .header-volume {
-    font-family: var(--font-sans);
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--sielu-text-muted);
-    letter-spacing: 1px;
-    border: 1px solid #ECE7DB;
-    padding: 0.5rem 1rem;
-    background-color: #FAF6ED;
-}
-
 @media (max-width: 992px) {
     .catalog-header {
         flex-direction: column;
@@ -2503,3 +2492,7 @@ textarea {
     body[data-no-prices] #priceTable td.cell-ficha { justify-self: stretch; text-align: center; }
     body[data-no-prices] #priceTable .ficha-link { display: flex; }
 }
+
+/* logo de la marca en el encabezado */
+.catalog-header .brand-logo img { display: block; height: 34px; width: auto; }
+@media (min-width: 993px) { .catalog-header .header-left, .catalog-header .header-right { flex: 1 1 0; } }

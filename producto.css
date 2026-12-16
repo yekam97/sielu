@@ -98,3 +98,6 @@ body.marca-sielu { font-family: 'Inter', sans-serif; }
 .fp-cabeza nav a:hover { color: #1A1A1A; }
 .fp-cabeza img { display: block; height: 44px; width: auto; }
 body:not(.marca-sielu) .fp-cabeza { background: #fff; border-bottom-color: #e5e7eb; }
+
+/* logo de la marca en el encabezado */
+.fp-logo img { display: block; height: 34px; width: auto; }
