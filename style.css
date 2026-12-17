@@ -2446,10 +2446,10 @@ textarea {
 /* ==========================================================================
    LISTA DE PRECIOS EN TARJETAS (todos los anchos)
    ========================================================================== */
-/* Cada producto es una tarjeta en una sola columna (lista); en pantallas anchas la lista se centra y no pasa de 960 px. */
+/* Cada producto es una tarjeta en una sola columna (lista); ocupa el mismo ancho que la barra de búsqueda y descargas. */
 .view-main .price-table-wrapper { overflow: visible; margin-bottom: 3rem; }
 #priceTable thead { display: none; }
-#priceTable { display: block; width: 100%; max-width: 960px; margin-left: auto; margin-right: auto; background: transparent; }
+#priceTable { display: block; width: 100%; background: transparent; }
 #priceTable tbody { display: block; }
 #priceTable tbody tr { display: block; }
 #priceTable tbody td { display: block; padding: 0; border: 0; min-width: 0; text-align: left; overflow-wrap: anywhere; }
