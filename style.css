@@ -2503,6 +2503,34 @@ body[data-no-prices] #priceTable tr.product-row { grid-template-areas: "foto des
 body[data-no-prices] #priceTable td.cell-ficha { justify-self: stretch; text-align: center; }
 body[data-no-prices] #priceTable .ficha-link { display: flex; }
 
+/* Pantallas anchas: foto grande a la izquierda, datos al centro y, a la derecha, el precio con el botón de la ficha debajo. */
+@media (min-width: 901px) {
+    #priceTable tr.product-row {
+        grid-template-columns: 140px minmax(0, 1fr) 200px;
+        grid-template-areas:
+            "foto desc   precio"
+            "foto codigo ficha"
+            "foto .      ficha";
+        grid-template-rows: auto auto 1fr;
+        column-gap: 1.2rem;
+        padding: 1rem 1.2rem;
+        margin-bottom: .8rem;
+    }
+    #priceTable td.cell-img { width: 140px !important; grid-row: 1 / -1; }
+    #priceTable td.cell-img .img-container { width: 140px; height: 140px; }
+    #priceTable .product-name { font-size: 1rem; }
+    #priceTable td.cell-code { font-size: .88rem; }
+    #priceTable td.cell-price { align-self: start; justify-self: end; margin-top: 0; text-align: right; }
+    #priceTable .price-val { font-size: 1.5rem; }
+    #priceTable td.cell-ficha { align-self: start; margin-top: .4rem; }
+    #priceTable .ficha-link { min-width: 150px; }
+
+    /* lista sin precios: el botón de la ficha va solo, a la derecha */
+    body[data-no-prices] #priceTable tr.product-row { grid-template-areas: "foto desc ficha" "foto codigo ficha" "foto . ficha"; }
+    body[data-no-prices] #priceTable td.cell-ficha { justify-self: end; align-self: center; margin-top: 0; text-align: right; }
+    body[data-no-prices] #priceTable .ficha-link { display: inline-flex; }
+}
+
 /* logo de la marca en el encabezado */
 .catalog-header .brand-logo img { display: block; height: 34px; width: auto; }
 @media (min-width: 993px) { .catalog-header .header-left, .catalog-header .header-right { flex: 1 1 0; } }
