@@ -2534,3 +2534,9 @@ body[data-no-prices] #priceTable .ficha-link { display: flex; }
 /* logo de la marca en el encabezado */
 .catalog-header .brand-logo img { display: block; height: 34px; width: auto; }
 @media (min-width: 993px) { .catalog-header .header-left, .catalog-header .header-right { flex: 1 1 0; } }
+
+/* menu para elegir como se descarga el PDF (lista o tarjetas), junto a los botones de descargar */
+.pdf-formato { display: inline-flex; align-items: center; gap: .5rem; padding: 0 .4rem 0 .9rem; border-radius: 8px; background: #F9F5EA; border: 1px solid #ECE3C8; color: #666; font-size: .85rem; font-weight: 600; }
+.pdf-formato span { white-space: nowrap; }
+.pdf-formato select { border: 0; background: transparent; font: inherit; font-weight: 600; color: var(--sielu-text-dark, #1A1A1A); padding: .75rem .3rem; cursor: pointer; outline-offset: 2px; }
+@media (max-width: 992px) { .view-main .export-actions .pdf-formato { min-height: 44px; min-width: 200px; justify-content: center; } }

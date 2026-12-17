@@ -1,7 +1,8 @@
 import { collection, getDocs, query, doc, getDoc } from "firebase/firestore";
 import { db } from "./firebase-config.js";
 import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
+import { usarPoppins } from "./pdfFuente.js";
+import { armarPdf, imagenParaPdf, cargarFotos } from "./pdfLista.js";
 import { BACKUP_FIELDS, currentBackup, installImageFallback } from "./image-backup.js";
 
 installImageFallback();
@@ -202,123 +203,95 @@ document.getElementById('globalAdjustment')?.addEventListener('input', () => {
 });
 
 // PDF Export Logic
+// Formato elegido en el menú junto a los botones de descargar: "lista" (por defecto) o "tarjetas".
+const selFormato = document.getElementById('pdfFormato');
+if (selFormato) {
+    selFormato.value = localStorage.getItem('pdf.formato') === 'tarjetas' ? 'tarjetas' : 'lista';
+    selFormato.addEventListener('change', () => localStorage.setItem('pdf.formato', selFormato.value));
+}
+const formatoPdf = () => (selFormato?.value === 'tarjetas' ? 'tarjetas' : 'lista');
+
 function formatCurrency(number) {
     return new Intl.NumberFormat('es-CO').format(Math.round(number));
 }
 
-// Helper to convert image URL to Base64 and get dimensions
-async function getImageDataFromUrl(url) {
-    if (!url) return null;
-    try {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const blob = await response.blob();
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                const base64 = reader.result;
-                const img = new Image();
-                img.onload = () => {
-                    resolve({
-                        base64: base64,
-                        width: img.width,
-                        height: img.height
-                    });
-                };
-                img.onerror = () => resolve({ base64: base64, width: 0, height: 0 });
-                img.src = base64;
-            };
-            reader.onerror = reject;
-            reader.readAsDataURL(blob);
-        });
-    } catch (e) {
-        console.warn("Could not load image for PDF:", url);
-        return null;
-    }
+const TEMA_PDF = {
+    primario: [219, 207, 172], oscuro: [85, 85, 85], suave: [249, 245, 234], catColor: [26, 26, 26],
+    catMayusculas: false, barraLateral: false, bordeBanda: [236, 227, 200], linea: [236, 227, 200],
+    zebra: [252, 250, 244], texto: [26, 26, 26], precio: [26, 26, 26], cabeceraTabla: [249, 245, 234],
+    textoCabeceraTabla: [107, 90, 48], notaPrecio: 'antes de IVA', etiquetaPrecio: 'PRECIO (ANTES DE IVA)',
+    anchoPrecio: 34, tituloPt: 10, charSpace: 1.6, lineaCabecera: 0.3
+};
+const CAMPOS_PDF = [{ clave: 'code', etiqueta: 'Código', ancho: 50 }];
+
+// Bloque de contacto del final del PDF
+function dibujarContacto(doc, y0, { X0, X1, W, fuente }) {
+    let y = y0;
+    doc.setDrawColor(219, 207, 172);
+    doc.setLineWidth(0.6);
+    doc.line(X0, y, X1, y);
+    y += 10;
+    doc.setFont(fuente, 'bold');
+    doc.setFontSize(13);
+    doc.setTextColor(168, 135, 79);
+    doc.text('CONTACTO', W / 2, y, { align: 'center' });
+    y += 9;
+    doc.setFontSize(9);
+    doc.text('WhatsApp', W / 3, y, { align: 'center' });
+    doc.text('Instagram', (W / 3) * 2, y, { align: 'center' });
+    y += 5.5;
+    doc.setFont(fuente, 'normal');
+    doc.setTextColor(26, 26, 26);
+    doc.text('+57 314 2188971', W / 3, y, { align: 'center' });
+    doc.text('@sielu.design', (W / 3) * 2, y, { align: 'center' });
+    y += 8;
+    doc.setDrawColor(219, 207, 172);
+    doc.line(X0, y, X1, y);
 }
 
 async function generatePDF(includePrices = true, categoryFilter = null) {
     const mainBtn = document.getElementById('btnDownload');
     const noPriceBtn = document.getElementById('btnDownloadNoPrices');
+    const botonActivo = includePrices ? mainBtn : (noPriceBtn || mainBtn);
+    const textoBoton = botonActivo.innerHTML;
 
-    const originalText = mainBtn.innerHTML;
-
-    // UI Feedback
     mainBtn.disabled = true;
     if (noPriceBtn) noPriceBtn.disabled = true;
-    if (categoryFilter) {
-        // Find category button if called from there
-        console.log("Downloading category:", categoryFilter);
-    }
+    botonActivo.setAttribute('aria-busy', 'true');
+    const estado = t => { botonActivo.textContent = t; };
+    estado('Generando PDF…');
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 60)));
 
+    let itemsToExport = [];
     try {
         const doc = new jsPDF();
+        const fuente = await usarPoppins(doc);
         const now = new Date();
-        const year = now.getFullYear();
-        const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-            "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-        ];
-        const fullDate = `${monthNames[now.getMonth()]} ${year}`;
+        const fecha = now.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+        const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+        const fullDate = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
 
-        // 1. Full-width Tan Header Block
-        const pageWidth = doc.internal.pageSize.width;
-        doc.setFillColor(219, 207, 172); // Sielu Tan
-        doc.rect(0, 0, pageWidth, 75, 'F');
+        const logo = await imagenParaPdf('logo-negro.png', { logo: true });
 
-        // Header Text
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(30);
-        doc.setTextColor(0, 0, 0);
-        const titleText = categoryFilter ? `${categoryFilter}` : `${NO_PRICES ? 'Lista de Productos' : 'Lista de Precios'} ${fullDate}`;
-        doc.text(titleText, pageWidth / 2, 25, { align: 'center' });
+        // Productos que salen (los mismos de siempre: los que no están "No disponible")
+        itemsToExport = [...allProducts].filter(item => item.estado !== 'No disponible');
+        if (categoryFilter) itemsToExport = itemsToExport.filter(item => item.cat === categoryFilter);
+        if (!itemsToExport.length) throw new Error('No hay productos para exportar');
 
-        const logoInfo = await getImageDataFromUrl('logo.png');
-        if (logoInfo && logoInfo.base64 && logoInfo.width > 0) {
-            const maxH = 40;
-            const maxW = 100;
-            let finalW = maxW;
-            let finalH = maxW * (logoInfo.height / logoInfo.width);
-            if (finalH > maxH) {
-                finalH = maxH;
-                finalW = maxH * (logoInfo.width / logoInfo.height);
-            }
-            const x = (pageWidth - finalW) / 2;
-            const y = 30 + (maxH - finalH) / 2;
-            doc.addImage(logoInfo.base64, 'PNG', x, y, finalW, finalH);
-        }
-
-        // Footer Drawing Function
-        const drawFooter = (doc, pageNumber) => {
-            const pageHeight = doc.internal.pageSize.height;
-            doc.setFontSize(10);
-            doc.setTextColor(85, 85, 85);
-            doc.text(`Página ${pageNumber}`, 14, pageHeight - 10);
-            doc.text("+57 314 2188971", pageWidth - 14, pageHeight - 10, { align: 'right' });
-
-            if (pageNumber > 1 && logoInfo && logoInfo.base64) {
-                const topW = 35;
-                const topH = topW * (logoInfo.height / logoInfo.width);
-                doc.addImage(logoInfo.base64, 'PNG', pageWidth - 5 - topW, 5, topW, topH);
-            }
-        };
-
-        // Prepare Data
-        let itemsToExport = [...allProducts].filter(item => item.estado !== 'No disponible');
-        if (categoryFilter) {
-            itemsToExport = itemsToExport.filter(item => item.cat === categoryFilter);
-        }
+        // Fotos (de a pocas, con reintento y la copia de respaldo cuando la principal no baja)
+        itemsToExport.forEach(it => { it.fotoUrl = it.img || it.imgRespaldo; it.fotoRespaldo = it.img ? it.imgRespaldo : ''; });
+        const sinFoto = await cargarFotos(itemsToExport, (n, total) => estado(`Preparando fotos ${Math.round(n * 100 / total)}%`));
+        estado('Armando el PDF…');
+        await new Promise(r => setTimeout(r, 30));
 
         const grouped = {};
         itemsToExport.forEach(item => {
-            const cat = item.cat;
-            if (!grouped[cat]) grouped[cat] = [];
-            grouped[cat].push(item);
+            if (!grouped[item.cat]) grouped[item.cat] = [];
+            grouped[item.cat].push(item);
         });
-
         Object.keys(grouped).forEach(cat => {
             grouped[cat].sort((a, b) => (Number(a.orden) || 0) - (Number(b.orden) || 0));
         });
-
         const sortedCategories = categoryFilter ? [categoryFilter] : categoryOrder.filter(cat => grouped[cat]);
         if (!categoryFilter) {
             Object.keys(grouped).forEach(cat => {
@@ -326,120 +299,45 @@ async function generatePDF(includePrices = true, categoryFilter = null) {
             });
         }
 
-        let currentY = 90;
+        const adjustment = getGlobalAdjustment() / 100;
+        const categorias = sortedCategories.map(cat => ({
+            nombre: cat,
+            items: grouped[cat].map(item => ({
+                desc: (item.nombre || '').toUpperCase(),
+                campos: { code: item.codigo },
+                precio: includePrices ? '$' + formatCurrency(item.precio * (1 + adjustment)) : '',
+                foto: item.foto
+            }))
+        }));
 
-        for (let i = 0; i < sortedCategories.length; i++) {
-            const cat = sortedCategories[i];
-            const tableRows = [];
-            const adjustment = getGlobalAdjustment() / 100;
+        const resultado = armarPdf(doc, {
+            fuente, tema: TEMA_PDF, campos: CAMPOS_PDF, logo,
+            titulo: categoryFilter ? categoryFilter : (NO_PRICES || !includePrices ? 'Lista de productos' : 'Lista de precios'),
+            fecha, formato: formatoPdf(), conPrecios: includePrices, categorias,
+            pie: { icono: null, texto: '+57 314 2188971', centro: includePrices ? 'Precios antes de IVA' : '' },
+            contacto: (d, yy, ctx) => dibujarContacto(d, yy, ctx), alturaContacto: 32
+        });
 
-            for (const item of grouped[cat]) {
-                // Primary link first; the backup copy when the primary can't be downloaded
-                const imgInfo = (await getImageDataFromUrl(item.img)) || (await getImageDataFromUrl(item.imgRespaldo));
-                const adjustedPrice = item.precio * (1 + adjustment);
-
-                const row = [
-                    { content: '', imageInfo: imgInfo },
-                    (item.nombre || "").toUpperCase(),
-                    item.codigo
-                ];
-                if (includePrices) {
-                    row.push(formatCurrency(adjustedPrice));
-                }
-                tableRows.push(row);
-            }
-
-            const headers = ['Imagen', 'Nombre', 'Código'];
-            if (includePrices) headers.push('Precio antes de IVA');
-
-            const colStyles = {
-                0: { cellWidth: 40, minCellHeight: 32, halign: 'center', valign: 'middle' },
-                1: { cellWidth: 'auto', halign: 'center', valign: 'middle' },
-                2: { cellWidth: 40, halign: 'center', valign: 'middle' }
-            };
-            if (includePrices) colStyles[3] = { cellWidth: 45, halign: 'right', valign: 'middle' };
-
-            autoTable(doc, {
-                startY: currentY,
-                head: [
-                    [{ content: cat, colSpan: includePrices ? 4 : 3, styles: { halign: 'center', fillColor: [255, 252, 242], textColor: [0, 0, 0], fontSize: 12, fontStyle: 'bold' } }],
-                    headers
-                ],
-                body: tableRows,
-                theme: 'plain',
-                rowPageBreak: 'avoid',
-                headStyles: { fillColor: [255, 252, 242], textColor: [0, 0, 0], fontStyle: 'bold', halign: 'center', fontSize: 10 },
-                columnStyles: colStyles,
-                styles: { fontSize: 9, cellPadding: 1, valign: 'middle', lineColor: [255, 255, 255], lineWidth: 0.5, font: 'helvetica' },
-                didDrawCell: (data) => {
-                    if (data.section === 'body' && data.column.index === 0 && data.cell.raw.imageInfo) {
-                        const info = data.cell.raw.imageInfo;
-                        const maxW = 30;
-                        const maxH = 30;
-                        let finalW = maxW, finalH = maxH;
-                        if (info.width && info.height) {
-                            const ratio = info.width / info.height;
-                            ratio > 1 ? (finalH = maxW / ratio) : (finalW = maxH * ratio);
-                        }
-                        const x = data.cell.x + (data.cell.width - finalW) / 2;
-                        const y = data.cell.y + (data.cell.height - finalH) / 2;
-                        try {
-                            // Auto-detect format from base64 data URL
-                            let fmt = 'JPEG';
-                            if (info.base64.startsWith('data:image/png')) fmt = 'PNG';
-                            else if (info.base64.startsWith('data:image/webp')) fmt = 'WEBP';
-                            doc.addImage(info.base64, fmt, x, y, finalW, finalH);
-                        } catch (imgErr) {
-                            console.warn('Imagen omitida en PDF (formato no compatible):', imgErr.message);
-                        }
-                    }
-                    if (includePrices && data.section === 'body' && data.column.index === 3) {
-                        doc.setFont("helvetica", "normal");
-                        doc.setFontSize(9);
-                        doc.text('$', data.cell.x + data.cell.padding('left'), data.cell.y + (data.cell.height / 2) + 3);
-                    }
-                },
-                margin: { top: 30, bottom: 25 }
-            });
-
-            currentY = doc.lastAutoTable.finalY + 20;
-            if (i < sortedCategories.length - 1 && currentY > 240) {
-                doc.addPage();
-                currentY = 20;
-            }
-        }
-
-        // CONTACTO Section
-        if (currentY > 230) { doc.addPage(); currentY = 20; } else { currentY += 10; }
-        doc.setFontSize(16);
-        doc.setFont("helvetica", "bold");
-        doc.setTextColor(219, 207, 172);
-        doc.text("CONTACTO", pageWidth / 2, currentY, { align: 'center' });
-        currentY += 12;
-        doc.setFontSize(11);
-        doc.text("WhatsApp", pageWidth / 3, currentY, { align: 'center' });
-        doc.text("Instagram", (pageWidth / 3) * 2, currentY, { align: 'center' });
-        currentY += 6;
-        doc.setFont("helvetica", "normal");
-        doc.setTextColor(0, 0, 0);
-        doc.text("+57 314 2188971", pageWidth / 3, currentY, { align: 'center' });
-        doc.text("@sielu.design", (pageWidth / 3) * 2, currentY, { align: 'center' });
-
-        const totalPages = doc.internal.getNumberOfPages();
-        for (let j = 1; j <= totalPages; j++) {
-            doc.setPage(j);
-            drawFooter(doc, j);
+        // Comprobación: tiene que haber salido cada producto
+        if (resultado.dibujados !== itemsToExport.length) {
+            throw new Error(`Salieron ${resultado.dibujados} de ${itemsToExport.length} productos`);
         }
 
         const fileName = categoryFilter ? `Sielu_${categoryFilter.replace(/\s+/g, '_')}` : `${NO_PRICES ? 'Lista_Productos_Sielu' : 'Lista_Precios_Sielu'}_${fullDate.replace(/\s+/g, '_')}`;
         doc.save(`${fileName}${includePrices ? '' : '_Sin_Precios'}.pdf`);
-
+        if (sinFoto) {
+            alert(`El PDF se descargó con los ${itemsToExport.length} productos. ${sinFoto === 1 ? 'Un producto salió' : sinFoto + ' productos salieron'} con el logo en lugar de la foto porque la imagen no cargó.`);
+        }
     } catch (e) {
         console.error("Error generating PDF:", e);
-        alert("Ocurrió un error al generar el PDF.");
+        alert('No se pudo generar el PDF completo, así que no se descargó para que no falten productos. Revisa tu conexión e intenta de nuevo.');
     } finally {
+        itemsToExport.forEach(it => { delete it.foto; delete it.fotoUrl; delete it.fotoRespaldo; });
+        botonActivo.innerHTML = textoBoton;
+        botonActivo.removeAttribute('aria-busy');
         mainBtn.disabled = false;
         if (noPriceBtn) noPriceBtn.disabled = false;
+        window.lucide?.createIcons?.();
     }
 }
 
